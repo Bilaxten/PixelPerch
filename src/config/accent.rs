@@ -77,7 +77,7 @@ fn luminance(c: Rgba) -> f32 {
 }
 
 /// `a` moved `t` (0 to 1) of the way to `b`.
-fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
+pub fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
     let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * t).round() as u8;
     Rgba(m(a.0, b.0), m(a.1, b.1), m(a.2, b.2), 0xFF)
 }

@@ -770,3 +770,9 @@ This replaces your settings, notes, tasks and reminders.	Isto substitui suas con
 The backup couldn't be saved.	Não foi possível salvar o backup.
 This is no PixelPerch backup, or it is damaged.	Este não é um backup do PixelPerch, ou está danificado.
 The backup couldn't be restored. Nothing was changed.	Não foi possível restaurar o backup. Nada foi alterado.
+5 hours	5 horas
+Week	Semana
+Resets {}	Reinicia: {}
+As of {}	Atualizado: {}
+Couldn't read usage	Não foi possível ler o uso
+{}% used	{}% usado

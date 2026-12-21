@@ -770,3 +770,9 @@ This replaces your settings, notes, tasks and reminders.	現在の設定、メ�
 The backup couldn't be saved.	バックアップを保存できませんでした。
 This is no PixelPerch backup, or it is damaged.	PixelPerch のバックアップではないか、壊れています。
 The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。
+5 hours	5 時間
+Week	週
+Resets {}	リセット: {}
+As of {}	更新: {}
+Couldn't read usage	使用量を読み取れません
+{}% used	{}% 使用

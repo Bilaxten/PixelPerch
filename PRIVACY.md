@@ -18,6 +18,7 @@ PC.
 | What plays on your PC | the music tab | not saved |
 | Notes and reminders you write | to show them and remind you | until you delete them; reminders until a week after their time |
 | The link of each calendar you follow | to show its events | until you remove it, always encrypted for your Windows account; the events are not saved |
+| Claude Code's sign-in, if it is on this PC and the AI tab has a Claude tile | to ask Anthropic for your usage | not saved; only the last usage numbers are |
 | Files you put on the shelf | to drag them out again | only where they are, not the files |
 | Screenshots you take, wallpapers you pick | to show and use them | until you delete them |
 | The last things you opened from Search | to offer them again | the last 10 |
@@ -45,6 +46,8 @@ last five restores.
 | [Wallhaven](https://wallhaven.cc), [Picsum](https://picsum.photos), [Bing](https://www.bing.com) | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
 | [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
+| Anthropic | when the AI tab opens with a Claude tile, at most every 5 minutes, if Claude Code is signed in | a request for your usage, with that sign-in |
+| OpenAI, Google | the same with a ChatGPT or Gemini tile, through Codex' or Antigravity's own command line | what those programs send to ask for your usage |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
 | GitHub | only the copy from GitHub: every hour, with "Look for updates" on | a request for the newest version |
 
