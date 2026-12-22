@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	Cela remplace vos param
 The backup couldn't be saved.	La sauvegarde n’a pas pu être enregistrée.
 This is no PixelPerch backup, or it is damaged.	Ce n’est pas une sauvegarde PixelPerch, ou elle est endommagée.
 The backup couldn't be restored. Nothing was changed.	La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié.
+5 hours	5 heures
+Week	Semaine
+Resets {}	Réinitialisation : {}
+As of {}	Mis à jour : {}
+Couldn't read usage	Utilisation illisible
+{}% used	{} % utilisés
+Usage bars	Barres d'utilisation
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	Quatre assistants au plus. En ligne, avec les comptes de Codex, Claude Code et Antigravity

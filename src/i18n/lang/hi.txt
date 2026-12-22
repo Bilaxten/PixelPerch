@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	यह आपकी स
 The backup couldn't be saved.	बैकअप सहेजा नहीं जा सका।
 This is no PixelPerch backup, or it is damaged.	यह PixelPerch का बैकअप नहीं है, या यह खराब है।
 The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।
+5 hours	5 घंटे
+Week	सप्ताह
+Resets {}	रीसेट: {}
+As of {}	अपडेट: {}
+Couldn't read usage	उपयोग पढ़ा नहीं जा सका
+{}% used	{}% उपयोग
+Usage bars	उपयोग बार
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	अधिकतम चार असिस्टेंट के साथ। Codex, Claude Code और Antigravity के साइन-इन से ऑनलाइन पूछता है

@@ -1687,6 +1687,7 @@ impl App {
             | AppEvent::EventSoon { .. }
             | AppEvent::Wallpaper(_)
             | AppEvent::DailyWallpaper
+            | AppEvent::AiUsage { .. }
             | AppEvent::Search(_)
             | AppEvent::TaskSample(_)
             | AppEvent::ClipboardChanged

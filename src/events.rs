@@ -83,6 +83,8 @@ pub enum AppEvent {
     Wallpaper(crate::wallpaper::News),
     /// The colours taken from the desktop's picture are others now.
     WallpaperColours,
+    /// What of an assistant's plan is used up, if it could be asked.
+    AiUsage { service: crate::ai::usage::Service, usage: Option<crate::ai::usage::Usage> },
     /// Time to see whether there is a new picture of the day.
     DailyWallpaper,
     /// A task manager sample (only while the task manager panel is open).

@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	지금의 설정, 메�
 The backup couldn't be saved.	백업을 저장하지 못했습니다.
 This is no PixelPerch backup, or it is damaged.	PixelPerch 백업이 아니거나 손상된 파일입니다.
 The backup couldn't be restored. Nothing was changed.	백업을 복원하지 못했습니다. 바뀐 것은 없습니다.
+5 hours	5시간
+Week	주간
+Resets {}	재설정: {}
+As of {}	업데이트: {}
+Couldn't read usage	사용량을 읽을 수 없음
+{}% used	{}% 사용
+Usage bars	사용량 막대
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	어시스턴트 4개까지. Codex, Claude Code, Antigravity 로그인으로 온라인 확인

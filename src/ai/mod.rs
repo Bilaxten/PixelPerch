@@ -1,8 +1,9 @@
 //! The AI tab: the well-known assistants a click away, and the user's own
 //! (#27), apps on this PC or websites. A tile only opens the page or starts
-//! the app; PixelPerch itself sends them nothing.
+//! the app; what of a plan is used up is asked in `usage.rs`.
 
 pub mod panel;
+pub mod usage;
 
 use crate::config::{AiApp, AiCfg};
 use crate::settings::edit::toml_string;
@@ -224,10 +225,13 @@ const ASSISTANTS: [&str; 22] = [
 
 pub fn looks_like_assistant(name: &str) -> bool {
     let n = name.to_lowercase();
+    ASSISTANTS.iter().any(|w| has_word(&n, w))
+}
+
+/// Whether `w` is in `n` as a whole word (both in lower case).
+fn has_word(n: &str, w: &str) -> bool {
     let edge = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
-    ASSISTANTS.iter().any(|w| {
-        n.match_indices(w).any(|(i, _)| edge(n[..i].chars().next_back()) && edge(n[i + w.len()..].chars().next()))
-    })
+    n.match_indices(w).any(|(i, _)| edge(n[..i].chars().next_back()) && edge(n[i + w.len()..].chars().next()))
 }
 
 /// The assistants among the apps (name, AppUserModelID) Windows lists that

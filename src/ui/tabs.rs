@@ -125,6 +125,11 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
         x += step;
     }
+    content(full)
+}
+
+/// Where the open tab draws, below the row of icons in `full`.
+pub fn content(full: RectF) -> RectF {
     // The same room at the sides and below (#22).
     RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 6.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 6.0 - PANEL_INSET }
 }

@@ -420,6 +420,9 @@ pub struct AiCfg {
     pub order: Vec<String>,
     /// Added ones, after the built-in ones.
     pub apps: Vec<AiApp>,
+    /// How much of a plan is used, in its tile (`crate::ai::usage`). It goes
+    /// online with other programs' sign-ins, so it is off at first.
+    pub usage: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Default)]

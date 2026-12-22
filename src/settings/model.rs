@@ -575,6 +575,11 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
                 row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
+                row(
+                    k!("Usage bars"),
+                    k!("With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity"),
+                    toggle("ai", "usage", |c| c.ai.usage),
+                ),
             ],
         },
         Page {

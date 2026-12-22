@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	Ayarlarınızın, notla
 The backup couldn't be saved.	Yedek kaydedilemedi.
 This is no PixelPerch backup, or it is damaged.	Bu bir PixelPerch yedeği değil ya da bozuk.
 The backup couldn't be restored. Nothing was changed.	Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.
+5 hours	5 saat
+Week	Hafta
+Resets {}	Sıfırlanma: {}
+As of {}	Ölçüm: {}
+Couldn't read usage	Kullanım okunamadı
+{}% used	%{} kullanıldı
+Usage bars	Kullanım çubukları
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	En fazla dört asistan. Codex, Claude Code ve Antigravity girişleriyle internete sorar

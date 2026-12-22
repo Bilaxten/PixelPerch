@@ -2,6 +2,7 @@
 +{} more
 0 min
 1 event
+5 hours
 7 days
 A note before events
 A thin strip at the end of the dock
@@ -34,6 +35,7 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
+As of {}
 Assistants
 Auto
 Auto-hide
@@ -113,6 +115,7 @@ Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
 Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
+Couldn't read usage
 Couldn't save the picture
 Couldn't save the picture: {}
 Counts an app's new notifications on its icon
@@ -470,6 +473,7 @@ Remove
 Remove PixelPerch
 Remove PixelPerch from this PC?
 Removing. Windows may ask for your permission…
+Resets {}
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
 Restore
@@ -648,6 +652,7 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
+Usage bars
 Use PixelPerch's taskbar
 VPN
 Version {}
@@ -663,6 +668,7 @@ Wallpaper
 Wallpapers
 Weather
 Website
+Week
 Weekday
 What drops down from the island
 What the closed island shows
@@ -717,6 +723,7 @@ Wired
 With Auto-hide off: maximised windows fill the screen
 With Auto-hide on
 With more than one screen
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity
 Without it, right-click the island for Settings and Quit
 Without it, the strip lights up only under the pointer
 Working on it…
@@ -758,6 +765,7 @@ under 1 min
 {} spreadsheets
 {} videos
 {} — {} windows
+{}% used
 {}, feels like {}
 {}: open the island and click Update
 {}d

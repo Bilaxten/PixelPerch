@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	这会替换你的设�
 The backup couldn't be saved.	无法保存备份。
 This is no PixelPerch backup, or it is damaged.	这不是 PixelPerch 备份，或者文件已损坏。
 The backup couldn't be restored. Nothing was changed.	无法恢复备份。没有任何更改。
+5 hours	5 小时
+Week	本周
+Resets {}	重置：{}
+As of {}	更新于 {}
+Couldn't read usage	无法读取用量
+{}% used	已用 {}%
+Usage bars	用量条
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	最多显示四个助手时可用。使用 Codex、Claude Code 和 Antigravity 的登录信息联网查询

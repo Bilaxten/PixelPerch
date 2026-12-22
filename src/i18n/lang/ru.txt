@@ -770,3 +770,11 @@ This replaces your settings, notes, tasks and reminders.	Это заменит �
 The backup couldn't be saved.	Не удалось сохранить резервную копию.
 This is no PixelPerch backup, or it is damaged.	Это не резервная копия PixelPerch, или она повреждена.
 The backup couldn't be restored. Nothing was changed.	Не удалось восстановить резервную копию. Ничего не изменено.
+5 hours	5 часов
+Week	Неделя
+Resets {}	Сброс: {}
+As of {}	Данные: {}
+Couldn't read usage	Не удалось прочитать
+{}% used	{}% исп.
+Usage bars	Полосы использования
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	До четырёх ассистентов. Через интернет, со входом Codex, Claude Code и Antigravity

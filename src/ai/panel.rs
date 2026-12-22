@@ -3,15 +3,19 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
+use super::usage::{self, Board, Limit, Service, Shown};
 use super::{Face, Tile, reordered, tiles};
-use crate::config::{Rgba, Theme};
+use crate::config::accent::mix;
+use crate::config::{Config, Rgba, Theme};
 use crate::controls::system;
 use crate::events::AppEvent;
-use crate::layout::RectF;
+use crate::i18n::{tr, trf};
+use crate::layout::{RectF, SizeClass, island_size_dip, shoulder_dip};
 use crate::panels::{Ctx, Panel, PanelId};
 use crate::ui::brand::Brands;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
+use crate::ui::tabs;
 
 const COLUMNS: usize = 7;
 const GAP: f32 = 6.0;
@@ -21,6 +25,24 @@ const LOGO: f32 = 30.0;
 const LABEL_H: f32 = 16.0;
 /// Between a logo and its name.
 const SPACE: f32 = 10.0;
+
+/// Plans get their bars in tiles of at least this size: up to four of them, in
+/// an island of the usual one.
+const ROOMY: (f32, f32) = (120.0, 170.0);
+const BARS_SIDE: f32 = 16.0;
+/// Between a name and the first limit: room for a note (`NOTE_H`).
+const BARS_TOP: f32 = 20.0;
+const NOTE_H: f32 = 14.0;
+const NOTE_SIDE: f32 = 6.0;
+/// From one limit to the next.
+const BARS_GAP: f32 = 12.0;
+const BAR_LINE: f32 = 14.0;
+const BAR: f32 = 4.0;
+/// One of them: what it is, the bar, when it starts over.
+const BAR_H: f32 = BAR_LINE + 3.0 + BAR + 3.0 + BAR_LINE;
+/// From here on a limit is nearly used up.
+const NEARLY: f32 = 0.9;
+const DANGER: Rgba = Rgba(0xFF, 0x6B, 0x62, 0xFF);
 
 /// A website's tile and an app's until its icon is read.
 const GLYPH_SITE: char = '\u{E774}';
@@ -107,6 +129,7 @@ pub struct AiPanel {
     motion: HashMap<String, Motion>,
     last_step: Option<Instant>,
     animating: bool,
+    usage: Board,
 }
 
 impl Default for AiPanel {
@@ -120,6 +143,7 @@ impl Default for AiPanel {
             motion: HashMap::new(),
             last_step: None,
             animating: false,
+            usage: Board::default(),
         }
     }
 }
@@ -131,6 +155,10 @@ fn tile(i: usize, n: usize, area: RectF) -> RectF {
     let w = (area.w - GAP * (cols - 1) as f32) / cols as f32;
     let h = (area.h - GAP * (rows - 1) as f32) / rows as f32;
     RectF { x: area.x + (i % cols) as f32 * (w + GAP), y: area.y + (i / cols) as f32 * (h + GAP), w, h }
+}
+
+fn roomy(tile: RectF) -> bool {
+    tile.w >= ROOMY.0 && tile.h >= ROOMY.1
 }
 
 fn drag_top_left(pointer: (f32, f32), grab: (f32, f32), size: (f32, f32), area: RectF) -> (f32, f32) {
@@ -171,6 +199,14 @@ fn same_area(a: RectF, b: RectF) -> bool {
 }
 
 impl AiPanel {
+    /// Whose usage to ask for: none that wouldn't be shown.
+    fn plans(&self, cfg: &Config) -> Vec<Service> {
+        let (w, h) = island_size_dip(&cfg.island, SizeClass::Expanded);
+        let full = RectF { x: 0.0, y: 0.0, w: w - 2.0 * shoulder_dip(&cfg.island, SizeClass::Expanded), h };
+        let shown = cfg.ai.usage && roomy(tile(0, self.tiles.len(), tabs::content(full)));
+        self.tiles.iter().filter(|_| shown).filter_map(|t| Service::of(&t.name)).collect()
+    }
+
     fn open_tile(&self, index: usize, ctx: &mut Ctx) {
         if let Some(item) = self.tiles.get(index) {
             if super::is_site(&item.target) {
@@ -279,7 +315,9 @@ impl AiPanel {
         }
 
         let logo_size = LOGO + 2.0 * lift;
-        let y = rect.y + (rect.h - logo_size - SPACE - LABEL_H) / 2.0;
+        let plan = Service::of(&item.name).filter(|_| roomy(base)).and_then(|s| self.usage.shown(s));
+        let bars_h = if plan.is_some() { BARS_TOP + 2.0 * BAR_H + BARS_GAP } else { 0.0 };
+        let y = rect.y + (rect.h - logo_size - SPACE - LABEL_H - bars_h) / 2.0;
         let logo = RectF { x: rect.x + (rect.w - logo_size) / 2.0, y, w: logo_size, h: logo_size };
         match &item.face {
             Face::Brand(brand) => self.brands.draw(p, *brand, logo),
@@ -291,6 +329,82 @@ impl AiPanel {
         }
         let name = TextStyle { size: 11.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
         p.text(&item.name, RectF { y: y + logo_size + SPACE, h: LABEL_H, ..rect }, &name);
+        if let Some(plan) = plan {
+            draw_plan(p, theme, &plan, RectF { y: y + logo_size + SPACE + LABEL_H, h: bars_h, ..rect });
+        }
+    }
+}
+
+/// The 5-hour and the weekly limit, one under the other, below a tile's name.
+fn draw_plan(p: &mut Painter, theme: &Theme, plan: &Shown, r: RectF) {
+    let now = usage::now();
+    let (five_hours, week, old) = match plan {
+        Shown::Usage(u) => (u.five_hours, u.week, u.old(now)),
+        Shown::Waiting | Shown::Failed => (None, None, None),
+    };
+    let first = RectF { x: r.x + BARS_SIDE, y: r.y + BARS_TOP, w: r.w - 2.0 * BARS_SIDE, h: BAR_H };
+    let second = RectF { y: first.y + BAR_H + BARS_GAP, ..first };
+    draw_limit(p, theme, tr("5 hours"), five_hours, old.is_some(), now, first);
+    draw_limit(p, theme, tr("Week"), week, old.is_some(), now, second);
+    let st = TextStyle { size: 10.0, color: small_text(theme), align: Align::Center, ..TextStyle::default() };
+    let r = RectF { x: r.x + NOTE_SIDE, w: r.w - 2.0 * NOTE_SIDE, h: NOTE_H, ..r };
+    let note = match plan {
+        Shown::Failed => tr("Couldn't read usage").to_string(),
+        Shown::Waiting => tr("Looking…").to_string(),
+        Shown::Usage(_) => match old {
+            Some(at) => fitting(p, trf("As of {}", &[&at]), at, &st, r.w),
+            None => return,
+        },
+    };
+    p.text(&note, r, &st);
+}
+
+/// `whole`, or `short` where that has no room: some languages need more than
+/// one of four tiles has.
+fn fitting(p: &Painter, whole: String, short: String, st: &TextStyle, w: f32) -> String {
+    if p.text_width(&whole, st) <= w { whole } else { short }
+}
+
+fn is_light(theme: &Theme) -> bool {
+    theme.text.0 < 0x80
+}
+
+/// On a light theme the usual grey is too faint this small.
+fn small_text(theme: &Theme) -> Rgba {
+    let t = theme.text;
+    if is_light(theme) { Rgba(t.0, t.1, t.2, 0xC4) } else { theme.subtext }
+}
+
+/// A bar's colour and its track's. The bright ones can't be told from a light
+/// theme's tiles, so there they are darker, on a white track.
+fn bar_colours(theme: &Theme, nearly: bool, old: bool) -> (Rgba, Rgba) {
+    let c = if nearly { DANGER } else { theme.accent };
+    let t = theme.text;
+    let (c, faded, track) = if is_light(theme) { (mix(c, t, 0.45), 0xB0, Rgba(0xFF, 0xFF, 0xFF, 0x90)) } else { (c, 0x80, Rgba(c.0, c.1, c.2, 0x40)) };
+    (if old { Rgba(c.0, c.1, c.2, faded) } else { c }, track)
+}
+
+fn draw_limit(p: &mut Painter, theme: &Theme, name: &str, limit: Option<Limit>, old: bool, now: i64, r: RectF) {
+    let line = RectF { h: BAR_LINE, ..r };
+    let st = TextStyle { size: 10.5, color: theme.text, ..TextStyle::default() };
+    let small = TextStyle { size: 10.0, color: small_text(theme), ..st };
+    let bold = TextStyle { weight: 600, align: Align::Right, ..st };
+    let used = limit.and_then(|l| l.used(now));
+    let percent = used.map_or("–".into(), |u| {
+        let n = (u * 100.0).round();
+        fitting(p, trf("{}% used", &[&n]), format!("{n}%"), &bold, r.w - p.text_width(name, &st) - 6.0)
+    });
+    p.text(name, line, &st);
+    p.text(&percent, line, &bold);
+    let bar = RectF { y: line.y + BAR_LINE + 3.0, h: BAR, ..r };
+    let (colour, track) = bar_colours(theme, used.is_some_and(|u| u >= NEARLY), old);
+    p.round_rect(bar, BAR / 2.0, track);
+    if let Some(u) = used.filter(|u| *u > 0.0) {
+        p.round_rect(RectF { w: (bar.w * u).max(BAR), ..bar }, BAR / 2.0, colour);
+    }
+    if let Some(at) = limit.and_then(|l| l.resets(now)) {
+        let text = fitting(p, trf("Resets {}", &[&at]), at, &small, r.w);
+        p.text(&text, RectF { y: bar.y + BAR + 3.0, ..line }, &small);
     }
 }
 
@@ -306,11 +420,13 @@ impl Panel for AiPanel {
         if self.tiles.iter().any(|item| matches!(item.face, Face::App(_))) {
             crate::ui::app_icons::start(ctx.tx.clone());
         }
+        self.usage.open(&self.plans(ctx.cfg), ctx.tx);
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
         self.cancel_drag();
         self.reset_motion();
+        self.usage.close();
     }
 
     fn tick_ms(&self) -> Option<u32> {
@@ -452,7 +568,11 @@ impl Panel for AiPanel {
         false
     }
 
-    fn on_event(&mut self, _event: &AppEvent, _ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, event: &AppEvent, _ctx: &mut Ctx) -> bool {
+        if let AppEvent::AiUsage { service, usage } = event {
+            self.usage.heard(*service, *usage);
+            return true;
+        }
         false
     }
 }
@@ -565,6 +685,71 @@ mod tests {
         assert_eq!(panel.tiles[1].key, before[0]);
         panel.cancel_drag();
         assert_eq!(panel.tiles.iter().map(|item| item.key.clone()).collect::<Vec<_>>(), before);
+    }
+
+    fn with_plans(names: &[&str], usage: Board) -> AiPanel {
+        let all = tiles(&Default::default());
+        AiPanel { tiles: names.iter().filter_map(|n| all.iter().find(|t| t.name == *n).cloned()).collect(), usage, ..Default::default() }
+    }
+
+    #[test]
+    fn bars_are_drawn_only_where_they_fit() {
+        let filled = |n: usize| {
+            let mut count = 0;
+            crate::ui::painter::shot::take("ai-bars", 528, 202, |p| {
+                p.keep_shapes();
+                let names: Vec<&str> = super::super::LINKS.iter().take(n).map(|l| l.name).collect();
+                with_plans(&names, Board::made_up([Some((50.0, 50.0, 0)); 3])).draw(p, AREA, &mut Vec::new());
+                count = p.take_shapes().len();
+            });
+            count
+        };
+        assert_eq!(filled(3), 3 + 3 * 4, "a track and a bar for each limit");
+        assert_eq!(filled(4), 4 + 3 * 4, "Perplexity has none");
+        assert_eq!(filled(5), 5);
+        assert_eq!(filled(8), 8);
+    }
+
+    #[test]
+    fn only_plans_that_are_shown_are_asked_for() {
+        let mut cfg = Config::default();
+        let names: Vec<&str> = super::super::LINKS.iter().map(|l| l.name).collect();
+        let four = with_plans(&names[..4], Board::default());
+        assert!(four.plans(&cfg).is_empty(), "nothing goes online unasked");
+        cfg.ai.usage = true;
+        assert_eq!(four.plans(&cfg), [Service::ChatGpt, Service::Claude, Service::Gemini]);
+        assert!(with_plans(&names[..5], Board::default()).plans(&cfg).is_empty(), "too narrow");
+        cfg.island.expanded_h = 200.0;
+        assert!(four.plans(&cfg).is_empty(), "too low");
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_ai_usage() {
+        let three = ["ChatGPT", "Claude", "Gemini"];
+        let four = ["ChatGPT", "Claude", "Gemini", "Perplexity"];
+        let themes = crate::config::Config::default().themes;
+        for theme in ["black", "glass", "light"] {
+            let shots = [
+                ("usual", &three[..], Board::made_up([Some((14.0, 11.0, 0)), Some((31.0, 32.0, 0)), Some((6.0, 77.0, 0))])),
+                ("edges", &three[..], Board::made_up([Some((0.0, 50.0, 0)), Some((95.0, 100.0, 0)), Some((50.0, 95.0, 90))])),
+                ("nodata", &three[..], Board::made_up([None, None, Some((1.0, 2.0, 2000))]).waiting_for(Service::ChatGpt)),
+                ("four", &four[..], Board::made_up([Some((14.0, 11.0, 2000)), None, Some((100.0, 77.0, 0))])),
+            ];
+            for (state, names, usage) in shots {
+                crate::ui::painter::shot::tab_as(&format!("usage-{theme}-{state}"), PanelId::Ai, |p, area, hits| {
+                    p.theme = Box::leak(Box::new(themes[theme].clone()));
+                    with_plans(names, usage).draw(p, area, hits);
+                });
+            }
+        }
+        use crate::i18n::Lang;
+        for lang in [Lang::De, Lang::Fr, Lang::He, Lang::Ru, Lang::Tr, Lang::Vi] {
+            crate::i18n::set(lang);
+            let usage = Board::made_up([Some((14.0, 11.0, 2000)), None, Some((100.0, 77.0, 0))]);
+            crate::ui::painter::shot::tab_as(&format!("usage-black-{lang:?}"), PanelId::Ai, |p, area, hits| with_plans(&four, usage).draw(p, area, hits));
+        }
+        crate::i18n::set(Lang::En);
     }
 
     #[test]

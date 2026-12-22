@@ -771,3 +771,11 @@ This replaces your settings, notes, tasks and reminders.	הפעולה מחליפ
 The backup couldn't be saved.	לא ניתן היה לשמור את הגיבוי.
 This is no PixelPerch backup, or it is damaged.	זה אינו גיבוי של PixelPerch, או שהוא פגום.
 The backup couldn't be restored. Nothing was changed.	לא ניתן היה לשחזר את הגיבוי. דבר לא השתנה.
+5 hours	5 שעות
+Week	שבוע
+Resets {}	מתאפס: {}
+As of {}	עודכן: {}
+Couldn't read usage	לא ניתן לקרוא
+{}% used	{}% בשימוש
+Usage bars	פסי שימוש
+With up to four assistants. Asks online, with the sign-ins of Codex, Claude Code and Antigravity	עם עד ארבעה עוזרים. שואל באינטרנט, עם החיבורים של Codex, Claude Code ו-Antigravity

@@ -1474,6 +1474,9 @@ mod tests {
         v.scroll = f32::MAX;
         v.clamp_scroll();
         drawn("settings-ai-end", &v);
+        crate::i18n::set(crate::i18n::Lang::De);
+        drawn("settings-ai-de", &v);
+        crate::i18n::set(crate::i18n::Lang::En);
         let mut m = view("Music", Pointer::default());
         m.cfg.music.player = "Spotify.exe".into();
         drawn("settings-music", &m);

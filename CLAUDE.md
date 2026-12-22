@@ -60,6 +60,14 @@ To add a tab: a variant in `PanelId` (names, title, glyph), a line in
 `LATER_PANELS` and raise `PANELS_VERSION`, and it is added to their list once.
 Settings lists every tab by itself.
 
+**Usage bars** (`ai/usage.rs`, `[ai] usage`, off at first): asked when the AI tab
+opens with up to four tiles, at most every five minutes, never in the background. Codex by `codex app-server`
+(`account/rateLimits/read`), Gemini by `agy usage --json`, Claude at the address
+Claude Code's own `/usage` asks (undocumented, so it may change). Claude Code's
+token is only read, never renewed, logged or kept, and goes out through
+`Net::direct`, which follows no redirects. `cargo test live_usage -- --ignored
+--nocapture` asks all three.
+
 What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
