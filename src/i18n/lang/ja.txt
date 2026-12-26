@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	元の壁紙�
 Couldn't save the picture	画像を保存できませんでした
 Couldn't save the picture: {}	画像を保存できませんでした：{}
 Counts an app's new notifications on its icon	アプリのアイコンに新しい通知の数を表示
+An app's icon jumps for a new notification, and a hidden dock comes out	新しい通知が届くとアプリのアイコンが跳ね、隠れたドックが現れます
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	レコードの下：ア�
 Unknown title	不明なタイトル
 Unpin from taskbar	タスクバーからピン留めを外す
 Unread badges	未読バッジ
+Jumping icons	アイコンのジャンプ
 Until {}	{} まで
 Untitled window	無題のウィンドウ
 Up to 8 calendars can be followed.	フォローできるカレンダーは最大 8 個です。

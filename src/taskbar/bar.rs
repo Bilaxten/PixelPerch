@@ -259,6 +259,8 @@ pub struct TaskCell {
     pub large: Option<ID2D1Bitmap1>,
     /// Unread notifications, as its badge says it.
     pub badge: Option<String>,
+    /// How high its icon is in a jump, 0 to 1 (see `hop`).
+    pub hop: f32,
     pub running: bool,
     /// One of its windows is in front.
     pub active: bool,
@@ -809,6 +811,20 @@ impl Bar {
         self.visual.set_shape(size_of_rect(dock), offset_in(dock, window), r, self.hang, sh, false)
     }
 
+    /// The next frame of the jumping icons, `heights` by button: painted
+    /// only when one of them moved.
+    pub fn draw_hops(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, heights: &[f32]) {
+        let Some(scene) = &mut self.scene else { return };
+        let mut moved = false;
+        for (t, &h) in scene.tasks.iter_mut().zip(heights) {
+            moved |= t.hop != h;
+            t.hop = h;
+        }
+        if moved {
+            self.repaint(dev, text, theme);
+        }
+    }
+
     /// Paints the last scene again, where everything already is.
     pub fn repaint(&self, dev: &RenderDevice, text: &TextCache, theme: &Theme) {
         let (Some(scene), Some(dock)) = (&self.scene, self.dock) else { return };
@@ -1114,7 +1130,8 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
     if let Some(c) = back {
         p.round_rect(highlight_rect(cell, side, zoom), HIGHLIGHT_RADIUS * zoom, c);
     }
-    let icon = centred(cell, ICON * zoom);
+    // Only the icon and its badge jump.
+    let icon = hopped(centred(cell, ICON * zoom), cell, side, t.hop);
     match (&t.icon, &t.large) {
         (_, Some(large)) if zoom >= ZOOM_MIN => p.scaled_image(large, icon),
         (Some(bmp), _) => p.crisp_image(bmp, icon),
@@ -1131,6 +1148,20 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
         let pill = pill_rect(cell, side, t.active, zoom);
         p.round_rect(pill, PILL_THICK / 2.0, c);
     }
+}
+
+/// `icon` lifted away from the screen's edge, `hop` of the way up, with
+/// room in `cell` kept for the badge hanging over its corner.
+fn hopped(icon: RectF, cell: RectF, side: Side, hop: f32) -> RectF {
+    let room = if side.is_vertical() { (cell.w - icon.w) / 2.0 } else { (cell.h - icon.h) / 2.0 };
+    let up = super::hop::lift(hop, room - BADGE_OVER);
+    let (dx, dy) = match side {
+        Side::Bottom => (0.0, -up),
+        Side::Top => (0.0, up),
+        Side::Left => (up, 0.0),
+        Side::Right => (-up, 0.0),
+    };
+    RectF { x: icon.x + dx, y: icon.y + dy, ..icon }
 }
 
 /// A badge with text `w` wide, on the top right corner of `icon`.
@@ -1467,7 +1498,7 @@ mod tests {
             battery: Some((80, true)), net: Some(Net::Wired), net_rates: Some((1.0, 2.0)),
             sound: Some(Sound::of(0.5, false)), quick: true, tray: vec![None], chevron: Some(false),
             desktop: true, desktop_line: true,
-            tasks: vec![TaskCell { icon: None, large: None, running: true, active: false, flashing: false, badge: None }],
+            tasks: vec![TaskCell { icon: None, large: None, running: true, active: false, flashing: false, badge: None, hop: 0.0 }],
         };
         let main = make().with_tray(true);
         let second = make().with_tray(false);
@@ -1629,6 +1660,32 @@ mod tests {
     }
 
     #[test]
+    fn a_jumping_icon_leaves_the_edge_and_is_never_clipped() {
+        for side in [Side::Bottom, Side::Top, Side::Left, Side::Right] {
+            // Height 56 with icons at 110 %, and the thinnest dock.
+            for (height, size) in [(56.0, 1.1), (32.0, 1.0)] {
+                let thick = height + rest_swell();
+                let cell = if side.is_vertical() { RectF { x: 0.0, y: 100.0, w: thick, h: 36.0 } } else { RectF { x: 100.0, y: 0.0, w: 36.0, h: thick } };
+                let rest = centred(cell, ICON * size);
+                let top = hopped(rest, cell, side, 1.0);
+                let moved = (top.x - rest.x, top.y - rest.y);
+                let away = match side {
+                    Side::Bottom => -moved.1,
+                    Side::Top => moved.1,
+                    Side::Left => moved.0,
+                    Side::Right => -moved.0,
+                };
+                assert!(away >= 6.0, "{side:?} {height}: {away}");
+                let badge = badge_rect(top, 5.0);
+                for r in [top, badge] {
+                    assert!(r.x >= cell.x && r.y >= cell.y && r.y + r.h <= cell.y + cell.h && (!side.is_vertical() || r.x + r.w <= cell.x + cell.w), "{side:?} {height}: {r:?}");
+                }
+                assert_eq!(hopped(rest, cell, side, 0.0), rest);
+            }
+        }
+    }
+
+    #[test]
     fn growing_and_shrinking_tell_apart() {
         let big = RectI { left: 700, top: 1010, right: 1220, bottom: 1070 };
         let small = RectI { left: 760, top: 1010, right: 1160, bottom: 1070 };
@@ -1640,6 +1697,12 @@ mod tests {
 
     /// The dock with made-up apps, at the bottom of `h` DIP.
     fn picture(name: &str, h: f32, lens: impl Fn(f32) -> Lens) {
+        picture_of(name, h, THICK, 1.0, 0.0, lens);
+    }
+
+    /// The same, `base` thick with icons `icons` large and the app with the
+    /// badge `hop` high in its jump.
+    fn picture_of(name: &str, h: f32, base: f32, icons: f32, hop: f32, lens: impl Fn(f32) -> Lens) {
         use crate::ui::painter::shot;
         let app = |p: &mut Painter, glyph, c, (running, active), badge: Option<&str>| TaskCell {
             icon: Some(shot::app_icon(p, 40, glyph, c)),
@@ -1648,17 +1711,19 @@ mod tests {
             running,
             active,
             flashing: false,
+            hop: 0.0,
         };
         let contents = Contents {
             search: true, tasks: 8, chevron: true, mic: true, lang: true, net: true,
             net_speed: true, battery: true, clock: true, desktop: true, ..Contents::default()
         };
-        let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
+        let button = BUTTON_W * icons;
+        let w = layout_dock(base, 1200.0, false, contents, button).len.ceil();
         let lens = lens(w);
-        let thick = THICK + lens.swell();
-        let parts = layout_dock(thick, 1200.0, false, contents, BUTTON_W).moved(0.0, h - thick);
+        let thick = base + lens.swell();
+        let parts = layout_dock(thick, 1200.0, false, contents, button).moved(0.0, h - thick);
         shot::clear(name, w as u32, h as u32, |p| {
-            let tasks = vec![
+            let mut tasks = vec![
                 app(p, '\u{E8B7}', Rgba(0xEA, 0xB3, 0x08, 0xFF), (true, false), None),
                 app(p, '\u{E774}', Rgba(0x3B, 0x82, 0xF6, 0xFF), (true, true), None),
                 app(p, '\u{E715}', Rgba(0x0E, 0xA5, 0xA5, 0xFF), (true, false), Some("3")),
@@ -1668,6 +1733,7 @@ mod tests {
                 app(p, '\u{E756}', Rgba(0x22, 0x2A, 0x3A, 0xFF), (true, false), None),
                 app(p, '\u{E7FC}', Rgba(0x22, 0xC5, 0x5E, 0xFF), (false, false), None),
             ];
+            tasks[2].hop = hop;
             let theme = Theme::default();
             let scene = BarScene {
                 clock: Some(super::super::clock::clock_text()),
@@ -1689,7 +1755,7 @@ mod tests {
                 desktop: true,
                 desktop_line: true,
             };
-            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
+            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons, radius: DOCK_RADIUS };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }
@@ -1698,6 +1764,14 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_dock() {
         picture("dock", THICK, |_| Lens::default());
+    }
+
+    #[test]
+    #[ignore = "a picture of the top of a jump"]
+    fn picture_dock_hop() {
+        // Height 56 as it always is (swollen), icons at 110 %.
+        let thick = 56.0 + rest_swell();
+        picture_of("dock-hop", thick, thick, 1.1, 1.0, |_| Lens::default());
     }
 
     /// The pointer going along the dock: from 0.08 to 0.68 of it.

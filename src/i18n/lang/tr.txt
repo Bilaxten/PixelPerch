@@ -124,6 +124,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar k
 Couldn't save the picture	Resim kaydedilemedi
 Couldn't save the picture: {}	Resim kaydedilemedi: {}
 Counts an app's new notifications on its icon	Bir uygulamanın yeni bildirimlerini simgesinde sayar
+An app's icon jumps for a new notification, and a hidden dock comes out	Yeni bildirimde uygulamanın simgesi zıplar ve gizli dock ortaya çıkar
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -584,6 +585,7 @@ Under the record: the apps' icons, without their names	Plağın altında: uygula
 Unknown title	Bilinmeyen başlık
 Unpin from taskbar	Görev çubuğundan sabitlemeyi kaldır
 Unread badges	Okunmamış rozetleri
+Jumping icons	Zıplayan simgeler
 Until {}	{} saatine kadar
 Untitled window	Adsız pencere
 Up to 8 calendars can be followed.	En fazla 8 takvim izlenebilir.

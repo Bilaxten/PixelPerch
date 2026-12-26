@@ -392,6 +392,7 @@ impl Host {
                 icon,
                 large,
                 badge: badges::label(unread),
+                hop: self.hops.height(&g.key, std::time::Instant::now(), self.cfg.speed.pace()),
                 running: !g.windows.is_empty(),
                 active: active.is_some_and(|a| g.windows.contains(&a)),
                 flashing: g.flashing,

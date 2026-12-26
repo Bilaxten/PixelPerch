@@ -682,6 +682,9 @@ pub struct TaskbarCfg {
     pub tray: BarMonitors,
     /// Unread notifications counted on the app icons.
     pub badges: bool,
+    /// An app's icon jumps for a new notification, and a tucked dock comes
+    /// out to show it.
+    pub bounce: bool,
     /// Icons grow under the pointer.
     pub zoom: bool,
     /// How fast it moves.
@@ -753,6 +756,7 @@ impl Default for TaskbarCfg {
             apps: BarApps::All,
             tray: BarMonitors::Primary,
             badges: true,
+            bounce: true,
             zoom: true,
             speed: BarSpeed::Normal,
             vertical_align: VerticalAlign::Centre,

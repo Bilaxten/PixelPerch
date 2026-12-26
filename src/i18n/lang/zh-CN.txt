@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	无法保留�
 Couldn't save the picture	无法保存图片
 Couldn't save the picture: {}	无法保存图片：{}
 Counts an app's new notifications on its icon	在应用图标上显示新通知数
+An app's icon jumps for a new notification, and a hidden dock comes out	有新通知时应用图标会跳动，隐藏的程序坞会弹出
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	唱片下方：应用的�
 Unknown title	未知标题
 Unpin from taskbar	从任务栏取消固定
 Unread badges	未读徽章
+Jumping icons	图标跳动
 Until {}	直到 {}
 Untitled window	无标题窗口
 Up to 8 calendars can be followed.	最多可关注 8 个日历。

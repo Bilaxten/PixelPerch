@@ -25,6 +25,7 @@ Alt+Space
 Alt+`
 Always
 Always show clock in fullscreen
+An app's icon jumps for a new notification, and a hidden dock comes out
 Animation speed
 Anime
 App
@@ -248,6 +249,7 @@ Items to keep
 Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
+Jumping icons
 Keep on the shelf
 Keep password copies
 Keep pill

@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Impossible de
 Couldn't save the picture	Impossible d'enregistrer l'image
 Couldn't save the picture: {}	Impossible d'enregistrer l'image : {}
 Counts an app's new notifications on its icon	Affiche le nombre de nouvelles notifications sur l'icône de l'application
+An app's icon jumps for a new notification, and a hidden dock comes out	L’icône d’une application bondit à chaque nouvelle notification et un dock masqué réapparaît
 Ctrl+Print Screen	Ctrl+Impr. écran
 Ctrl+Shift+S	Ctrl+Maj+S
 Ctrl+Space	Ctrl+Espace
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	Sous le disque : les icô
 Unknown title	Titre inconnu
 Unpin from taskbar	Détacher de la barre des tâches
 Unread badges	Badges non lus
+Jumping icons	Icônes bondissantes
 Until {}	Jusqu'à {}
 Untitled window	Fenêtre sans titre
 Up to 8 calendars can be followed.	Vous pouvez suivre jusqu'à 8 calendriers.

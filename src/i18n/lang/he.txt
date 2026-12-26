@@ -121,6 +121,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	לא ניתן
 Couldn't save the picture	לא ניתן היה לשמור את התמונה
 Couldn't save the picture: {}	לא ניתן היה לשמור את התמונה: {}
 Counts an app's new notifications on its icon	סופר את ההודעות החדשות של יישום על הסמל שלו
+An app's icon jumps for a new notification, and a hidden dock comes out	סמל האפליקציה קופץ כשמגיעה התראה חדשה, ותחנת עגינה מוסתרת מופיעה
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Shift+Space	Ctrl+Shift+רווח
@@ -623,6 +624,7 @@ Under “Publish a calendar”, pick a calendar and “Can view all details”, 
 Unknown title	כותרת לא ידועה
 Unpin from taskbar	בטל הצמדה משורת המשימות
 Unread badges	סימוני הודעות שלא נקראו
+Jumping icons	סמלים קופצים
 Until {}	עד {}
 Untitled window	חלון ללא כותרת
 Up to 8 calendars can be followed.	ניתן לעקוב אחר עד 8 לוחות שנה.

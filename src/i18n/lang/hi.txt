@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके 
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
 Couldn't save the picture: {}	चित्र सहेजा नहीं जा सका: {}
 Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
+An app's icon jumps for a new notification, and a hidden dock comes out	नई सूचना पर ऐप का आइकन उछलता है और छिपा हुआ डॉक बाहर आता है
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	रिकॉर्ड क
 Unknown title	अज्ञात शीर्षक
 Unpin from taskbar	टास्कबार से अनपिन करें
 Unread badges	अपठित बैज
+Jumping icons	उछलते आइकन
 Until {}	{} तक
 Untitled window	बिना शीर्षक की विंडो
 Up to 8 calendars can be followed.	अधिकतम 8 कैलेंडर फ़ॉलो किए जा सकते हैं।

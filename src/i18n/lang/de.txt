@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Ihr Hintergru
 Couldn't save the picture	Bild konnte nicht gespeichert werden
 Couldn't save the picture: {}	Bild konnte nicht gespeichert werden: {}
 Counts an app's new notifications on its icon	Zeigt die Anzahl neuer Benachrichtigungen auf dem App-Symbol
+An app's icon jumps for a new notification, and a hidden dock comes out	Bei einer neuen Benachrichtigung springt das App-Symbol, und ein ausgeblendetes Dock kommt hervor
 Ctrl+Print Screen	Strg+Druck
 Ctrl+Shift+S	Strg+Umschalt+S
 Ctrl+Space	Strg+Leertaste
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	Unter der Platte: die Sym
 Unknown title	Unbekannter Titel
 Unpin from taskbar	Von Taskleiste lösen
 Unread badges	Ungelesen-Zähler
+Jumping icons	Springende Symbole
 Until {}	Bis {}
 Untitled window	Fenster ohne Titel
 Up to 8 calendars can be followed.	Bis zu 8 Kalender können abonniert werden.

@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Не удал
 Couldn't save the picture	Не удалось сохранить изображение
 Couldn't save the picture: {}	Не удалось сохранить изображение: {}
 Counts an app's new notifications on its icon	Показывает число новых уведомлений на значке приложения
+An app's icon jumps for a new notification, and a hidden dock comes out	При новом уведомлении значок приложения подпрыгивает, а скрытая док-панель появляется
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Пробел
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	Под пластинко
 Unknown title	Без названия
 Unpin from taskbar	Открепить от панели задач
 Unread badges	Значки непрочитанного
+Jumping icons	Прыгающие значки
 Until {}	До {}
 Untitled window	Окно без названия
 Up to 8 calendars can be followed.	Можно подписаться не более чем на 8 календарей.

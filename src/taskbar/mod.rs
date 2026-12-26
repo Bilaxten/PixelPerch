@@ -23,6 +23,7 @@ pub mod drop;
 pub mod explorer;
 pub mod flyout;
 pub mod geometry;
+mod hop;
 pub mod hide;
 pub mod icons;
 pub mod jumplist;
@@ -118,6 +119,8 @@ const TIMER_NET_LIVE: usize = 16;
 const TIMER_TRAY_MENU: usize = 17;
 /// The docks come above other topmost windows once the windows have settled.
 const TIMER_RAISE: usize = 18;
+/// The next frame of an icon jumping.
+const TIMER_HOP: usize = 19;
 /// Longer than Windows takes to bring every window back after Win+D.
 const RAISE_MS: u32 = 700;
 const LANG_MS: u32 = 300;
@@ -200,7 +203,8 @@ enum Deferred {
     /// Explorer made a taskbar (it restarted), or changed the work area.
     Explorer,
     /// Every notification Windows holds.
-    Notifications(Vec<NotifItem>),
+    /// All there are, and those new since the last time.
+    Notifications(Vec<NotifItem>, Vec<NotifItem>),
     /// Win and a digit (the app, and whether for a new window).
     Number(usize, bool),
 }
@@ -219,6 +223,8 @@ thread_local! {
     static SHELL_MSG: Cell<u32> = const { Cell::new(0) };
     /// The notifications as last reported, for a dock started later.
     static NOTES: RefCell<Vec<NotifItem>> = const { RefCell::new(Vec::new()) };
+    /// Which of them there were, to tell the new ones; `None` before the first.
+    static KNOWN: RefCell<Option<hop::Known>> = const { RefCell::new(None) };
     /// What Explorer broadcasts when it has made its taskbar.
     static CREATED_MSG: u32 = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
 }
@@ -341,6 +347,9 @@ struct Host {
     /// its own only if the pointer stays on it.
     aim_wait: Option<(usize, usize)>,
     badges: badges::Badges,
+    hops: hop::Hops,
+    /// Apps muted in the Notifications tab; their icons stay still.
+    muted: Vec<String>,
     /// The screen (monitor id) each window is on.
     screens: HashMap<isize, String>,
     /// A button held down, or dragged.
@@ -395,7 +404,7 @@ fn run(job: Deferred) {
         Deferred::Close(w) => slot.iter_mut().for_each(|h| h.on_close(w)),
         Deferred::Tray => slot.iter_mut().for_each(Host::on_tray_changed),
         Deferred::Explorer => slot.iter_mut().for_each(Host::check_explorer),
-        Deferred::Notifications(all) => slot.iter_mut().for_each(|h| h.on_notifications(&all)),
+        Deferred::Notifications(all, fresh) => slot.iter_mut().for_each(|h| h.on_notifications(&all, &fresh)),
         Deferred::Number(n, new) => slot.iter_mut().for_each(|h| h.on_number(n, new)),
         Deferred::Pins => slot.iter_mut().for_each(Host::on_windows_pins),
         Deferred::Net => slot.iter_mut().for_each(Host::on_net_changed),
@@ -428,6 +437,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
 /// Applies a changed config to a running host whose bars are in place.
 fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
     h.cfg = cfg.taskbar.clone();
+    h.muted = cfg.notifications.muted_apps.clone();
     PACE.with(|p| p.set(h.cfg.speed.pace()));
     for b in &mut h.bars {
         b.visual.set_pace(h.cfg.speed.pace());
@@ -461,9 +471,16 @@ pub fn on_event(e: &AppEvent) {
         AppEvent::Notifications(all) => {
             // An app turned off in Windows gets no badge either.
             use crate::notifications::windows_settings::{Allowed, for_app};
-            let all: Vec<NotifItem> = all.iter().filter(|i| for_app(&i.aumid) != Allowed::Nothing).cloned().collect();
+            let allowed = |i: &NotifItem| for_app(&i.aumid) != Allowed::Nothing;
+            let mut fresh = KNOWN.with_borrow_mut(|k| {
+                let fresh = hop::fresh(k.as_ref(), all);
+                *k = Some(hop::known(all));
+                fresh
+            });
+            fresh.retain(allowed);
+            let all: Vec<NotifItem> = all.iter().filter(|i| allowed(i)).cloned().collect();
             NOTES.with_borrow_mut(|n| *n = all.clone());
-            run(Deferred::Notifications(all));
+            run(Deferred::Notifications(all, fresh));
         }
         _ => {}
     }
@@ -608,6 +625,8 @@ impl Host {
             aim: None,
             aim_wait: None,
             badges: badges::Badges::default(),
+            hops: hop::Hops::default(),
+            muted: cfg.notifications.muted_apps.clone(),
             screens: HashMap::new(),
             press: None,
             flyout_press: None,
@@ -875,6 +894,7 @@ impl Host {
         }
         let scene = self.scene(i);
         self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
+        self.arm_hops(i);
         if self.main_bar() == Some(i) {
             self.publish_tray_rects_for(Some(i));
         }
@@ -1156,10 +1176,11 @@ impl Host {
         }
     }
 
-    fn on_notifications(&mut self, all: &[NotifItem]) {
+    fn on_notifications(&mut self, all: &[NotifItem], fresh: &[NotifItem]) {
         self.badges.update(all);
         self.saw_active();
         self.redraw_all();
+        self.jump_for(fresh);
     }
 
     /// The pointer is at `at` (px along dock `i`), or has left it: the icons
@@ -1359,6 +1380,7 @@ impl Host {
             WM_TIMER if wp.0 == peekbar::TIMER_PEEK => self.on_peek_timer(i),
             WM_TIMER if wp.0 == peekbar::TIMER_AIM => self.on_aim_timer(i),
             WM_TIMER if wp.0 == TIMER_LENS => self.on_lens_timer(i),
+            WM_TIMER if wp.0 == TIMER_HOP => self.on_hop_timer(i),
             WM_APP_NUMBER => self.on_number(wp.0, lp.0 != 0),
             WM_APP_PINS => self.on_windows_pins(),
             WM_APP_NET => self.on_net_changed(),
@@ -1670,7 +1692,7 @@ mod tests {
 
     #[test]
     fn the_dock_timers_never_share_an_id() {
-        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE];
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE, TIMER_HOP, tuck::TIMER_EDGE, tuck::TIMER_AWAY, peekbar::TIMER_PEEK, peekbar::TIMER_AIM];
         let mut seen = std::collections::HashSet::new();
         assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
         // Win+Space changes it without a reliable word from Windows (#37),

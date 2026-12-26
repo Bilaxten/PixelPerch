@@ -177,6 +177,10 @@ copies ask the newest release for `update-arm64.json`.
   button falls back to the window's own icon (`icon_sources`, #261).
 - **A tucked dock comes out when an app flashes** (`Hiding::flash` in `hide.rs`,
   `show_flash` in `tuck.rs`, #293), never over a game.
+- **A new notification makes its app's icon jump** (`hop.rs`,
+  `[taskbar] bounce`): a tucked dock comes out as for a flashing window. The
+  first list the app reads is not news. Only the icon and badge move, within
+  the cell, so nothing is clipped; the frame timer runs only while one jumps.
 - **Items beside the clock** (`[taskbar] status_order`, #254) have an order of
   their own; what the list leaves out follows in the usual order. **IME mode**
   (`[taskbar] ime`, `lang.rs`, #274) is off at first.

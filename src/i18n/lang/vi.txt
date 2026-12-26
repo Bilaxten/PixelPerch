@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể 
 Couldn't save the picture	Không thể lưu ảnh
 Couldn't save the picture: {}	Không thể lưu ảnh: {}
 Counts an app's new notifications on its icon	Hiện số thông báo mới của ứng dụng trên biểu tượng của nó
+An app's icon jumps for a new notification, and a hidden dock comes out	Biểu tượng ứng dụng nảy lên khi có thông báo mới và dock đang ẩn sẽ hiện ra
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -563,6 +564,7 @@ Under the record: the apps' icons, without their names	Dưới đĩa: biểu tư
 Unknown title	Không rõ tiêu đề
 Unpin from taskbar	Bỏ ghim khỏi thanh tác vụ
 Unread badges	Huy hiệu chưa đọc
+Jumping icons	Biểu tượng nảy lên
 Until {}	Đến {}
 Untitled window	Cửa sổ không có tiêu đề
 Up to 8 calendars can be followed.	Có thể theo dõi tối đa 8 lịch.

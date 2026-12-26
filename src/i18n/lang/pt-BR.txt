@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	Não foi poss
 Couldn't save the picture	Não foi possível salvar a imagem
 Couldn't save the picture: {}	Não foi possível salvar a imagem: {}
 Counts an app's new notifications on its icon	Conta as novas notificações de um aplicativo no ícone dele
+An app's icon jumps for a new notification, and a hidden dock comes out	O ícone do aplicativo salta a cada nova notificação, e um dock oculto aparece
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Espaço
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	Sob o disco: os ícones d
 Unknown title	Título desconhecido
 Unpin from taskbar	Desafixar da barra de tarefas
 Unread badges	Selos de não lidas
+Jumping icons	Ícones saltitantes
 Until {}	Até {}
 Untitled window	Janela sem título
 Up to 8 calendars can be followed.	É possível seguir até 8 calendários.

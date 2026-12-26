@@ -122,6 +122,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed	현재 배경
 Couldn't save the picture	사진을 저장할 수 없습니다
 Couldn't save the picture: {}	사진을 저장할 수 없습니다: {}
 Counts an app's new notifications on its icon	앱 아이콘에 새 알림 수를 표시합니다
+An app's icon jumps for a new notification, and a hidden dock comes out	새 알림이 오면 앱 아이콘이 튀어 오르고 숨겨진 독이 나타납니다
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -557,6 +558,7 @@ Under the record: the apps' icons, without their names	레코드 아래: 앱 아
 Unknown title	알 수 없는 제목
 Unpin from taskbar	작업 표시줄에서 제거
 Unread badges	읽지 않음 배지
+Jumping icons	아이콘 점프
 Until {}	{}까지
 Untitled window	제목 없는 창
 Up to 8 calendars can be followed.	캘린더는 최대 8개까지 추가할 수 있습니다.

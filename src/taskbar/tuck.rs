@@ -202,7 +202,7 @@ impl Host {
             || (out && menu_against(b.rect, b.monitor.rect))
     }
 
-    fn apply_hiding(&mut self, i: usize, next: Hiding) {
+    pub(super) fn apply_hiding(&mut self, i: usize, next: Hiding) {
         let was = std::mem::replace(&mut self.bars[i].hiding, next);
         if was.watching() != next.watching() {
             let hwnd = Some(self.bars[i].hwnd);

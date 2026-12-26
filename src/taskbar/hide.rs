@@ -343,6 +343,14 @@ mod tests {
     }
 
     #[test]
+    fn another_notification_holds_the_dock_out_afresh() {
+        // Notifications use the same way out as a flashing window.
+        let h = Hiding::default().set_cover(Cover::Window, false).flash();
+        let late = (0..FLASH_LOOKS - 1).fold(h, |h, _| h.look(false)).flash();
+        assert_eq!((0..FLASH_LOOKS).fold(late, |h, _| h.look(false)).place(), Place::Out);
+    }
+
+    #[test]
     fn a_flashing_app_never_brings_the_dock_over_a_game_nor_moves_one_that_is_out() {
         let game = Hiding::default().set_cover(Cover::Fullscreen, false);
         assert_eq!(game.flash().place(), Place::Gone);
