@@ -72,8 +72,9 @@ pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide, gam
 
 /// How many looks in a row must find the pointer away before the dock goes.
 const AWAY_LOOKS: u32 = 2;
-/// How many looks a dock stays out to show an app that flashes (5 s).
-const FLASH_LOOKS: u32 = 20;
+/// How many looks a dock stays out to show an app that flashes or has news:
+/// with `AWAY_LOOKS` after them, 4 s in all.
+const FLASH_LOOKS: u32 = 6;
 
 /// One dock's hiding.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
